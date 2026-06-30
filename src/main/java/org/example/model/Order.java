@@ -1,5 +1,7 @@
 package org.example.model;
 
+import org.example.config.AppConfig;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +29,11 @@ public class Order {
         for (OrderItem item : items){
             subtotal += item.calculateTotal();
         }
-        return discount.apply(subtotal);
+
+        double discounted = discount.apply(subtotal);
+        double taxRate = AppConfig.getInstance().getTaxRate();
+        return discounted * (1 + taxRate);
+
     }
 
     public void markAsPaid(){
