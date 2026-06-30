@@ -16,17 +16,24 @@ public class Order {
     }
 
     public void addItem(OrderItem item){
-        // TODO: prevent adding items if order is already paid
+        if (isPaid()){
+            throw new IllegalStateException("Cannot add items to a paid order.");
+        }
         items.add(item);
     }
 
     public double calculateTotal(){
-        // TODO: calculate total from all order items (including discounts)
-        return 0;
+        double subtotal = 0;
+        for (OrderItem item : items){
+            subtotal += item.calculateTotal();
+        }
+        return discount.apply(subtotal);
     }
 
     public void markAsPaid(){
-        // TODO: validate order is not empty
+        if (items.isEmpty()){
+            throw new IllegalStateException("Cannot mark an empty order as paid.");
+        }
         this.status = OrderStatus.PAID;
     }
 
@@ -62,7 +69,9 @@ public class Order {
             return this;
         }
         public Order build(){
-            // TODO: validate customerName
+            if (customerName == null || customerName.isBlank()){
+                throw new IllegalStateException("Customer name is required.");
+            }
             return new Order(this);
         }
     }
